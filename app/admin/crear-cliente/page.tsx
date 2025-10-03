@@ -575,7 +575,8 @@ export default function CrearClientePage() {
       // Webhooks de Automatizaciones
       webhookAutomatizacionesDashboard: ''
     },
-    columnasPostgres: [] as any[]
+    columnasPostgres: [] as any[],
+    trackId: ''
   })
 
   // Opciones de tipo de cliente basadas en los partnerships existentes
@@ -674,9 +675,20 @@ export default function CrearClientePage() {
     setAiLoading(true)
     setError('')
 
+    // Asegurar un trackId persistente para correlación entre webhooks
+    let currentTrackId = formData.trackId
+    if (!currentTrackId) {
+      const generated = (typeof crypto !== 'undefined' && (crypto as any).randomUUID)
+        ? (crypto as any).randomUUID()
+        : `trk_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`
+      currentTrackId = generated
+      setFormData((prev: any) => ({ ...prev, trackId: generated }))
+    }
+
     const payload = {
       prompt: aiPrompt,
       cliente_id: formData.usuario || 'nuevo_cliente',
+      track_id: currentTrackId,
       timestamp: new Date().toISOString()
     }
 
@@ -748,6 +760,7 @@ export default function CrearClientePage() {
       // Preparar solo los datos del Paso 4 (columnas PostgreSQL) para enviar al webhook
       const payload = {
         columnas_postgres: formData.columnasPostgres || [],
+        track_id: formData.trackId || null,
         timestamp: new Date().toISOString()
       }
 
